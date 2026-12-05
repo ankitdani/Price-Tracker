@@ -1,5 +1,7 @@
 import streamlit as st
 import os
+import pandas as pd
+import plotly.express as px
 from dotenv import load_dotenv
 from database import Database
 from utils import is_valid_url
@@ -30,3 +32,43 @@ with st.sidebar:
 # Main content
 st.title("Price Tracker Dashboard")
 st.markdown("## Tracked Products")
+
+products = db.get_all_products()
+for product in products:
+    price_history = db.get_price_history(product.url)
+    if price_history:
+        df = pd.DataFrame(
+            [
+                {
+                    "timestamp": ph.price, "name": ph.name
+                }
+                for ph in price_history
+            ]
+        )
+        with st.expander(df["name"][0], expanded=False):
+            st.markdown("---")
+            col1, col2 = st.columns([1, 3])
+            with col1:
+                if price_history[0].main_image_url:
+                    st.image(price_history[0].main_image_url, width=200)
+                st.metric(
+                    label="Current Price",
+                    value=f"{price_history[0].price}"
+                )
+            with col2:
+                fig = px.line(
+                    df,
+                    x="timestamp",
+                    y="price",
+                    title=None
+                )
+                fig.update_layout(
+                    xaxis_title=None,
+                    yaxis_title="Price",
+                    showlegend=False,
+                    margin=dict(l=0, r=0, t=0, b=0),
+                    height=300,
+                )
+                fig.update_xaxes(tickformat="%Y-%m-%d %H:%M", tickangle=45)
+                fig.update_yaxes(tickprefix=f"{price_history[0].currency} ", tickformat=".2f")
+                st.plotly_chart(fig, use_container_width=True)

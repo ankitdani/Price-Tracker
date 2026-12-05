@@ -1,5 +1,13 @@
 import streamlit as st
+import os
+from dotenv import load_dotenv
+from database import Database
 from utils import is_valid_url
+
+load_dotenv()
+
+with st.spinner("Loading database..."):
+    db = Database(os.getenv("POSTGRES_URL"))
  
 # Set up sidebar
 with st.sidebar:

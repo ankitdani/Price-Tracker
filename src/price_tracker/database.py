@@ -1,5 +1,5 @@
-from sqlalchemy.orm import declarative_base, relationship
-from sqlalchemy import Column, String, ForeignKey, Float, DateTime
+from sqlalchemy.orm import declarative_base, relationship, sessionmaker
+from sqlalchemy import Column, String, ForeignKey, Float, DateTime, create_engine
 
 Base = declarative_base()
 
@@ -22,3 +22,19 @@ class PriceHistory(Base):
     image_url = Column(String)
     timestamp = Column(DateTime, nullable=False)
     product = relationship("Product", back_populates="prices")
+
+class Database:
+    def __init__(self, connection_string):
+        self.engine = create_engine(connection_string)
+        Base.metadata.create_all(self.engine)
+        self.Session = sessionmaker(bind=self.engine)
+
+    def add_product(self, url):
+        session = self.Session()
+        try:
+            product = Product(url=url)
+            session.merge(product)
+            session.commit()
+        finally:
+            session.close()
+            

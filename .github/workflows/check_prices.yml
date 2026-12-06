@@ -2,7 +2,7 @@ name: Price Checker
 
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "35 3,15 * * *"
   workflow_dispatch:
 
 jobs:

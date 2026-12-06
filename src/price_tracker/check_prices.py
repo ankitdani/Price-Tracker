@@ -1,8 +1,9 @@
 from dotenv import load_dotenv
-from database import Database
+from price_tracker.database import Database
 import os
 from firecrawl import Firecrawl
-from scraper import scrape_product
+from price_tracker.scraper import scrape_product
+from price_tracker.notifier import send_price_drop_email
 
 load_dotenv()
 
@@ -13,9 +14,19 @@ def check_prices():
     products = db.get_all_products()
     for product in products:
         try:
+            history = db.get_price_history(product.url)
+            previous_price = history[0].price if history else None
+
             updated_product = scrape_product(product.url)
             db.add_price(updated_product)
             print(f"Added new price entry for {updated_product}")
+
+            if previous_price is not None and updated_product["price"] < previous_price:
+                try:
+                    send_price_drop_email(updated_product, previous_price)
+                    print(f"Sent price drop alert for {product.url}")
+                except Exception as e:
+                    print(f"Failed to send email for {product.url}: {e}")
         except Exception as e:
             print(f"Error processing {product.url}: {e}")
 

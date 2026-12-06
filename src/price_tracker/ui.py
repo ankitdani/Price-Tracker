@@ -16,14 +16,18 @@ with st.spinner("Loading database..."):
 with st.sidebar:
     st.title("Add New Product")
     product_url = st.text_input("Product URL")
+    email = st.text_input("Email for price alerts")
     add_button = st.button("Add Product")
     if add_button:
         if not product_url:
             st.error("Please enter a product URL")
         elif not is_valid_url(product_url):
             st.error("Please enter a valid URL")
+        elif not email or "@" not in email:
+            st.error("Please enter a valid email")
         else:
             db.add_product(product_url)
+            db.add_alert(product_url, email)
             with st.spinner("Added product to database. Scraping product data....."):
                 product_data = scrape_product(product_url)
                 db.add_price(product_data)

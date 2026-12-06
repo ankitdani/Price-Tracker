@@ -23,11 +23,25 @@ class PriceHistory(Base):
     timestamp = Column(DateTime, nullable=False)
     product = relationship("Product", back_populates="prices")
 
+class Alert(Base):
+    __tablename__ = "alerts"
+
+    product_url = Column(String, ForeignKey("products.url"), primary_key=True)
+    email = Column(String, primary_key=True)
+
 class Database:
     def __init__(self, connection_string):
         self.engine = create_engine(connection_string)
         Base.metadata.create_all(self.engine)
         self.Session = sessionmaker(bind=self.engine)
+
+    def add_alert(self, url, email):
+        session = self.Session()
+        try:
+            session.merge(Alert(product_url=url, email=email))
+            session.commit()
+        finally:
+            session.close()
 
     def add_product(self, url):
         session = self.Session()
@@ -71,5 +85,12 @@ class Database:
         session = self.Session()
         try:
             return session.query(Product).all()
+        finally:
+            session.close()
+    def get_alert_emails(self, url):
+        session = self.Session()
+        try:
+            rows = session.query(Alert.email).filter(Alert.product_url == url).all()
+            return [row.email for row in rows]
         finally:
             session.close()

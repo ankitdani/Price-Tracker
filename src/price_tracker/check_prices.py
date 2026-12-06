@@ -22,11 +22,12 @@ def check_prices():
             print(f"Added new price entry for {updated_product}")
 
             if previous_price is not None and updated_product["price"] < previous_price:
-                try:
-                    send_price_drop_email(updated_product, previous_price)
-                    print(f"Sent price drop alert for {product.url}")
-                except Exception as e:
-                    print(f"Failed to send email for {product.url}: {e}")
+                for email in db.get_alert_emails(product.url):
+                    try:
+                        send_price_drop_email(updated_product, previous_price, email)
+                        print(f"Sent price drop alert for {product.url} to {email}")
+                    except Exception as e:
+                        print(f"Failed to send email for {product.url}: {e}")
         except Exception as e:
             print(f"Error processing {product.url}: {e}")
 

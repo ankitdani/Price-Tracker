@@ -2,13 +2,12 @@ import os
 import smtplib
 from email.message import EmailMessage
 
-def send_price_drop_email(product_data: dict, old_price: float) -> None:
+def send_price_drop_email(product_data: dict, old_price: float, to: str) -> None:
     user = os.getenv("GMAIL_USER")
     password = os.getenv("GMAIL_APP_PASSWORD")
-    to = os.getenv("ALERT_TO")
 
-    if not (user and password and to):
-        raise RuntimeError("GMAIL_USER, GMAIL_APP_PASSWORD and ALERT_TO must be sent")
+    if not (user and password):
+        raise RuntimeError("GMAIL_USER, GMAIL_APP_PASSWORD must be set")
 
     name = product_data["name"]
     new_price = product_data["price"]

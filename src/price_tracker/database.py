@@ -1,15 +1,22 @@
+from datetime import datetime, timezone
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from sqlalchemy import Column, String, ForeignKey, Float, DateTime, create_engine
 
 Base = declarative_base()
 
+MAX_PRODUCTS = 10
+
 class Product(Base):
     __tablename__ = "products"
 
     url = Column(String , primary_key=True)
+    created_at = Column(
+        DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
+    )
     prices = relationship(
         "PriceHistory", back_populates="product", cascade="all, delete-orphan"
     )
+    alerts = relationship("Alert", cascade="all, delete-orphan")
 
 class PriceHistory(Base):
     __tablename__ = "price_history"
@@ -44,11 +51,31 @@ class Database:
             session.close()
 
     def add_product(self, url):
+        """Save the product, then delete the oldest products beyond MAX_PRODUCTS.
+
+        Returns the URLs of the deleted products.
+        """
         session = self.Session()
         try:
-            product = Product(url=url)
-            session.merge(product)
+            session.merge(Product(url=url))
+            session.flush()
+
+            removed = []
+            count = session.query(Product).count()
+            if count > MAX_PRODUCTS:
+                oldest = (
+                    session.query(Product)
+                    .filter(Product.url != url)
+                    .order_by(Product.created_at.asc())
+                    .limit(count - MAX_PRODUCTS)
+                    .all()
+                )
+                for product in oldest:
+                    removed.append(product.url)
+                    session.delete(product)  # also deletes its prices and alerts
+
             session.commit()
+            return removed
         finally:
             session.close()
 

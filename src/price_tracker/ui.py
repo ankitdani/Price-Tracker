@@ -26,7 +26,9 @@ with st.sidebar:
         elif not email or "@" not in email:
             st.error("Please enter a valid email")
         else:
-            db.add_product(product_url)
+            removed = db.add_product(product_url)
+            for old_url in removed:
+                st.info(f"Tracking limit reached. Removed oldest product: {old_url}")
             db.add_alert(product_url, email)
             with st.spinner("Added product to database. Scraping product data....."):
                 product_data = scrape_product(product_url)

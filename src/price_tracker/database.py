@@ -79,6 +79,17 @@ class Database:
         finally:
             session.close()
 
+    def remove_product(self, url):
+        """Delete a product along with its price history and alerts."""
+        session = self.Session()
+        try:
+            product = session.get(Product, url)
+            if product is not None:
+                session.delete(product)  # also deletes its prices and alerts
+                session.commit()
+        finally:
+            session.close()
+
     def add_price(self, product_data):
         session = self.Session()
         try:

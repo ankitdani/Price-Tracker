@@ -1,5 +1,6 @@
 import streamlit as st
 import os
+import hmac
 import pandas as pd
 import plotly.express as px
 from dotenv import load_dotenv
@@ -9,9 +10,26 @@ from price_tracker.scraper import scrape_product
 
 load_dotenv()
 
+# Password required to remove a tracked product. Replace with your own.
+DELETE_PASSWORD = os.getenv("DELETE_PASSWORD")
+
 with st.spinner("Loading database..."):
     db = Database(os.getenv("POSTGRES_URL"))
- 
+
+
+@st.dialog("Remove product")
+def confirm_remove(url):
+    st.write(f"Stop tracking **{url}**?")
+    st.caption("Its price history and email alerts will also be deleted.")
+    password = st.text_input("Password", type="password")
+    if st.button("Delete", type="primary"):
+        if hmac.compare_digest(password.encode(), DELETE_PASSWORD.encode()):
+            db.remove_product(url)
+            st.rerun()
+        else:
+            st.error("Incorrect password")
+
+
 # Set up sidebar
 with st.sidebar:
     st.title("Add New Product")
@@ -61,6 +79,8 @@ for product in products:
                     label="Current Price",
                     value=f"{price_history[0].price}"
                 )
+                if st.button("Remove", key=f"remove_{product.url}"):
+                    confirm_remove(product.url)
             with col2:
                 fig = px.line(
                     df,

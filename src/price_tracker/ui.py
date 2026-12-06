@@ -3,9 +3,9 @@ import os
 import pandas as pd
 import plotly.express as px
 from dotenv import load_dotenv
-from database import Database
-from utils import is_valid_url
-from scraper import scrape_product
+from price_tracker.database import Database
+from price_tracker.utils import is_valid_url
+from price_tracker.scraper import scrape_product
 
 load_dotenv()
 
@@ -40,7 +40,7 @@ for product in products:
         df = pd.DataFrame(
             [
                 {
-                    "timestamp": ph.price, "name": ph.name
+                    "timestamp": ph.timestamp, "price": ph.price, "name": ph.name
                 }
                 for ph in price_history
             ]
@@ -49,8 +49,8 @@ for product in products:
             st.markdown("---")
             col1, col2 = st.columns([1, 3])
             with col1:
-                if price_history[0].main_image_url:
-                    st.image(price_history[0].main_image_url, width=200)
+                if price_history[0].image_url:
+                    st.image(price_history[0].image_url, width=200)
                 st.metric(
                     label="Current Price",
                     value=f"{price_history[0].price}"
@@ -60,7 +60,8 @@ for product in products:
                     df,
                     x="timestamp",
                     y="price",
-                    title=None
+                    title=None,
+                    markers=True
                 )
                 fig.update_layout(
                     xaxis_title=None,

@@ -4,7 +4,7 @@ import re
 def is_valid_url(url: str) -> bool:
     try:
         result = urlparse(url)
-        if not all([result.schema, result.netloc]):
+        if not all([result.scheme, result.netloc]):
             return False
         if result.scheme not in ["http", "https"]:
             return False

@@ -47,7 +47,7 @@ class Database:
                 name=product_data['name'],
                 price=product_data['price'],
                 currency=product_data['currency'],
-                image_url=product_data['main_image_url'],
+                image_url=product_data['image_url'],
                 timestamp=product_data['timestamp']
             )
             session.add(price_history)

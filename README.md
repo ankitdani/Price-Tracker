@@ -38,6 +38,21 @@ Streamlit UI ──add product + email──▶ PostgreSQL (Supabase) ◀──s
 | `price_history` | One row per price check: name, price, currency, image URL and timestamp |
 | `alerts` | Email addresses subscribed to each product |
 
+## Deployment
+
+| Part | Hosted on | Details |
+|---|---|---|
+| Dashboard | Streamlit Community Cloud | Deployed from the `main` branch with `src/price_tracker/ui.py` as the entry point on Python 3.12. It redeploys automatically on every push to `main`. |
+| Price checks | GitHub Actions | The `Price Checker` workflow runs on an `ubuntu-latest` runner, installs dependencies with `uv sync --locked`, and runs `python -m price_tracker.check_prices`. |
+| Database | Supabase (PostgreSQL) | Shared by the dashboard and the price checks. Tables are created automatically by SQLAlchemy on startup. |
+| Email | Gmail SMTP | Alerts are sent from a dedicated Gmail account using an app password over SSL (`smtp.gmail.com:465`). |
+
+Credentials are kept out of the repository:
+
+- **GitHub Actions secrets:** `POSTGRES_URL`, `FIRECRAWL_API_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`
+- **Streamlit Cloud secrets:** `POSTGRES_URL`, `FIRECRAWL_API_KEY`
+- **Local development:** a `.env` file, which git ignores
+
 ## Tech stack
 
 Python 3.12, uv, Streamlit, Plotly, pandas, SQLAlchemy, PostgreSQL (Supabase), Firecrawl, Pydantic, Gmail SMTP and GitHub Actions.

@@ -3,6 +3,7 @@ name: Price Checker
 on:
   schedule:
     - cron: "35 3,15 * * *"
+    - cron: "48 7,19 * * *"  # 1:18 PM and 1:18 AM IST
   workflow_dispatch:
 
 jobs:
